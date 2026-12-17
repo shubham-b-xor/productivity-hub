@@ -1,0 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
+import { format } from 'date-fns'
+import { supabase } from '../../lib/supabase/client'
+import { useAuth } from '../auth/AuthProvider'
+import { PageHeader } from '../../components/ui/Common'
+
+export function CalendarPage(){const{user}=useAuth();const now=new Date();const month=format(now,'MMMM yyyy');const query=useQuery({queryKey:['calendar',user?.id],enabled:Boolean(user),queryFn:async()=>{const [tasks,projects,goals]=await Promise.all([supabase.from('tasks').select('id,title,due_date').eq('user_id',user!.id).not('due_date','is',null),supabase.from('projects').select('id,name,target_date').eq('user_id',user!.id).not('target_date','is',null),supabase.from('goals').select('id,title,target_date').eq('user_id',user!.id).not('target_date','is',null)]);return{tasks:tasks.data??[],projects:projects.data??[],goals:goals.data??[]}}})
+const items=[...(query.data?.tasks.map(i=>({...i,label:i.title,type:'Task',date:i.due_date}))??[]),...(query.data?.projects.map(i=>({...i,label:i.name,type:'Project',date:i.target_date}))??[]),...(query.data?.goals.map(i=>({...i,label:i.title,type:'Goal',date:i.target_date}))??[])].sort((a,b)=>(a.date??'').localeCompare(b.date??''))
+return <><PageHeader title="Calendar" subtitle={month}/><section className="calendar-layout"><article className="calendar-board"><header><strong>{format(now,'MMMM yyyy')}</strong></header><div className="calendar-grid">{Array.from({length:35},(_,index)=>{const day=index-2;return <div key={index} className={day===now.getDate()?'calendar-day today':'calendar-day'}><span>{day>0&&day<=31?day:''}</span>{items.filter(i=>i.date===format(new Date(now.getFullYear(),now.getMonth(),day),'yyyy-MM-dd')).slice(0,2).map(i=><small key={i.id}>{i.label}</small>)}</div>})}</div></article><aside className="agenda"><h2>Upcoming</h2>{items.length?items.slice(0,12).map(i=><article key={i.id}><span>{i.type}</span><strong>{i.label}</strong><small>{i.date}</small></article>):<p className="muted">No scheduled items.</p>}</aside></section></>
+}
