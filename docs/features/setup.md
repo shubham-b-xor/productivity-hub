@@ -19,11 +19,16 @@ where email = 'owner@example.com';
 
 Deploy `supabase/functions/invite-user` and configure these function secrets:
 
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `SERVICE_ROLE_KEY` — the Supabase secret API key
 
-The service-role key must never be placed in frontend environment variables.
+The `SUPABASE_URL` and `SUPABASE_ANON_KEY` values are provided automatically by Supabase. The service-role/secret key must never be placed in frontend environment variables.
+
+Set it with:
+
+```powershell
+npx supabase secrets set SERVICE_ROLE_KEY="your-secret-api-key" --project-ref xiqbhlcxcnxwsuiolocj
+npx supabase functions deploy invite-user --project-ref xiqbhlcxcnxwsuiolocj
+```
 
 ## Frontend
 
